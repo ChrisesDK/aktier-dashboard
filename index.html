@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+<title>Aktier</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23257de0'/%3E%3Cpath d='M7 22l6-7 5 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>if (location.protocol === "http:" && location.hostname !== "localhost") location.replace("https:" + location.href.slice(5));</script>
+<link rel="stylesheet" href="style.css?v=3f37f1173f">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<main id="login" class="login" hidden>
+  <form class="login-card" id="login-form" autocomplete="on">
+    <div class="brand brand-lg"><span class="logo" aria-hidden="true"></span>Aktier</div>
+    <h1>Unlock your portfolio</h1>
+    <p class="muted">The data on this site is encrypted. Only your password can open it.</p>
+    <input type="text" name="username" value="aktier" autocomplete="username" hidden>
+    <label class="field">
+      <span>Password</span>
+      <span class="pw-wrap">
+        <input id="pw" type="password" autocomplete="current-password" required autofocus>
+        <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password">Show</button>
+      </span>
+    </label>
+    <label class="check"><input type="checkbox" id="remember"> Remember on this device</label>
+    <button class="btn-primary" id="unlock" type="submit"><span class="btn-label">Unlock</span></button>
+    <p class="error" id="login-error" role="alert"></p>
+  </form>
+</main>
+
+<!-- ============ APP ============ -->
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="logo" aria-hidden="true"></span>Aktier</div>
+      <div class="status-pill" id="status-pill" title="Last simulation run"><span class="dot"></span><span id="status-text">…</span></div>
+      <button class="icon-btn" id="refresh" aria-label="Refresh data" title="Refresh">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn" id="lock" aria-label="Lock" title="Lock">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap narrow">
+    <section class="hero card" aria-labelledby="hero-title">
+      <h2 id="hero-title" class="eyebrow">Your account is worth</h2>
+      <div class="hero-value" id="hero-value">–</div>
+      <div class="hero-deltas"><span class="chip" id="hero-today"></span></div>
+      <dl class="hero-stats">
+        <div><dt>You have paid in</dt><dd id="st-deposits">–</dd></div>
+        <div><dt>Gain or loss</dt><dd id="st-gain">–</dd></div>
+      </dl>
+      <p class="muted small" id="hero-note" style="margin:14px 0 0"></p>
+    </section>
+
+    <section class="card" aria-labelledby="chart-title">
+      <div class="card-head">
+        <h2 id="chart-title">Over time</h2>
+        <div class="seg" role="tablist" id="range">
+          <button role="tab" data-range="30">1M</button>
+          <button role="tab" data-range="90">3M</button>
+          <button role="tab" data-range="0" aria-selected="true">All</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="lg"><i class="sw sw-s"></i>Worth</span>
+        <span class="lg"><i class="sw sw-d"></i>Paid in</span>
+      </div>
+      <div class="chart" id="chart"><svg id="chart-svg" role="img" aria-label="Account value over time"></svg><div class="tip" id="tip" hidden></div></div>
+      <div class="week" aria-labelledby="week-title">
+        <div class="next-check" id="next-check" aria-live="polite"></div>
+        <div class="week-head" id="week-title">Day by day</div>
+        <ol class="week-days" id="week-days"></ol>
+        <p class="day-detail" id="day-detail"></p>
+        <p class="muted small" id="week-note" style="margin:6px 0 0"></p>
+      </div>
+      <details class="table-toggle"><summary>Show as table</summary><div class="scroll-x"><table id="series-table"></table></div></details>
+    </section>
+
+    <section class="card" aria-labelledby="hold-title">
+      <div class="card-head"><h2 id="hold-title">What you own</h2></div>
+      <ul class="holdings" id="holdings"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="act-title">
+      <div class="card-head"><h2 id="act-title">What happened</h2></div>
+      <ol class="feed" id="feed"></ol>
+      <button class="btn-ghost" id="feed-more" hidden>Show more</button>
+    </section>
+
+    <section class="card" aria-labelledby="how-title">
+      <div class="card-head"><h2 id="how-title">How it works</h2></div>
+      <div id="how" class="how"></div>
+    </section>
+
+    <footer class="foot" id="foot"></footer>
+  </main>
+</div>
+
+<div class="loading" id="boot"><div class="spinner" aria-label="Loading"></div></div>
+<script src="app.js?v=41e1c3287a"></script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
